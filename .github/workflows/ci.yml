@@ -7,6 +7,24 @@ on:
     branches: [main]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Ruff
+        run: pip install ruff
+
+      - name: Rodar lint
+        run: ruff check .
+
   test:
     runs-on: ubuntu-latest
     strategy:
@@ -28,9 +46,11 @@ jobs:
 
       - name: Rodar testes
         run: pytest -v --cov=calculadora --cov-report=term-missing --cov-fail-under=90
+
   build:
     runs-on: ubuntu-latest
-    needs: test
+    needs: [lint, test]
+
     steps:
       - name: Baixar o código
         uses: actions/checkout@v5
